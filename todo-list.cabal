@@ -1,0 +1,111 @@
+cabal-version: 2.2
+
+-- This file has been generated from package.yaml by hpack version 0.38.1.
+--
+-- see: https://github.com/sol/hpack
+
+name:           todo-list
+version:        0.1.0.0
+description:    Please see the README on GitHub at <https://github.com/githubuser/todo-list#readme>
+homepage:       https://github.com/githubuser/todo-list#readme
+bug-reports:    https://github.com/githubuser/todo-list/issues
+author:         Author name here
+maintainer:     example@example.com
+copyright:      2026 Author name here
+license:        BSD-3-Clause
+license-file:   LICENSE
+build-type:     Simple
+extra-source-files:
+    README.md
+    CHANGELOG.md
+
+source-repository head
+  type: git
+  location: https://github.com/githubuser/todo-list
+
+library
+  exposed-modules:
+      Event
+      FakeData
+      Lib
+      Storage
+      Types
+      UI
+  other-modules:
+      Paths_todo_list
+  autogen-modules:
+      Paths_todo_list
+  hs-source-dirs:
+      src
+  ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints
+  build-depends:
+      aeson
+    , async
+    , base >=4.7 && <5
+    , brick
+    , bytestring
+    , directory
+    , filepath
+    , lens
+    , stm
+    , text
+    , time
+    , vector
+    , vty
+    , vty-crossplatform
+  default-language: Haskell2010
+
+executable todo-list-exe
+  main-is: Main.hs
+  other-modules:
+      Paths_todo_list
+  autogen-modules:
+      Paths_todo_list
+  hs-source-dirs:
+      app
+  ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints -threaded -rtsopts -with-rtsopts=-N
+  build-depends:
+      aeson
+    , async
+    , base >=4.7 && <5
+    , brick
+    , bytestring
+    , directory
+    , filepath
+    , lens
+    , stm
+    , text
+    , time
+    , todo-list
+    , vector
+    , vty
+    , vty-crossplatform
+  default-language: Haskell2010
+
+test-suite todo-list-test
+  type: exitcode-stdio-1.0
+  main-is: Spec.hs
+  other-modules:
+      Paths_todo_list
+  autogen-modules:
+      Paths_todo_list
+  hs-source-dirs:
+      test
+  ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints -threaded -rtsopts -with-rtsopts=-N
+  build-depends:
+      aeson
+    , async
+    , base >=4.7 && <5
+    , brick
+    , bytestring
+    , directory
+    , filepath
+    , lens
+    , stm
+    , text
+    , time
+    , todo-list
+    , vector
+    , vty
+    , vty-crossplatform
+  default-language: Haskell2010
