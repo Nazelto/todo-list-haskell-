@@ -1,4 +1,4 @@
-cabal-version: 2.2
+cabal-version: 1.12
 
 -- This file has been generated from package.yaml by hpack version 0.38.1.
 --
@@ -6,22 +6,19 @@ cabal-version: 2.2
 
 name:           todo-list
 version:        0.1.0.0
-description:    Please see the README on GitHub at <https://github.com/githubuser/todo-list#readme>
-homepage:       https://github.com/githubuser/todo-list#readme
-bug-reports:    https://github.com/githubuser/todo-list/issues
-author:         Author name here
-maintainer:     example@example.com
-copyright:      2026 Author name here
-license:        BSD-3-Clause
+homepage:       https://github.com/local/todo-list#readme
+bug-reports:    https://github.com/local/todo-list/issues
+author:         Codex
+maintainer:     local@example.com
+license:        MIT
 license-file:   LICENSE
 build-type:     Simple
 extra-source-files:
     README.md
-    CHANGELOG.md
 
 source-repository head
   type: git
-  location: https://github.com/githubuser/todo-list
+  location: https://github.com/local/todo-list
 
 library
   exposed-modules:
@@ -33,15 +30,13 @@ library
       UI
   other-modules:
       Paths_todo_list
-  autogen-modules:
-      Paths_todo_list
   hs-source-dirs:
       src
   ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints
   build-depends:
       aeson
     , async
-    , base >=4.7 && <5
+    , base >=4.18 && <5
     , brick
     , bytestring
     , directory
@@ -59,15 +54,13 @@ executable todo-list-exe
   main-is: Main.hs
   other-modules:
       Paths_todo_list
-  autogen-modules:
-      Paths_todo_list
   hs-source-dirs:
       app
   ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints -threaded -rtsopts -with-rtsopts=-N
   build-depends:
       aeson
     , async
-    , base >=4.7 && <5
+    , base >=4.18 && <5
     , brick
     , bytestring
     , directory
@@ -87,15 +80,13 @@ test-suite todo-list-test
   main-is: Spec.hs
   other-modules:
       Paths_todo_list
-  autogen-modules:
-      Paths_todo_list
   hs-source-dirs:
       test
   ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints -threaded -rtsopts -with-rtsopts=-N
   build-depends:
       aeson
     , async
-    , base >=4.7 && <5
+    , base >=4.18 && <5
     , brick
     , bytestring
     , directory

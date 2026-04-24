@@ -28,7 +28,7 @@ fakeTasks =
         { taskId = 3
         , title = "Refactor drawTaskItem"
         , notes = "Extract checkbox, titleAttr, and selected highlight."
-        , taskStatus = Complete
+        , taskStatus = Completed
         , priority = Low
         }
     , Task

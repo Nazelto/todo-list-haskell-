@@ -80,7 +80,7 @@ drawTaskItem selected task =
 
   titleAttr :: Task -> String
   titleAttr t
-    | taskStatus t == Complete = "Done"
+    | taskStatus t == Completed = "done"
     | priority t == High = "priorityHigh"
     | priority t == Medium = "priorityMedium"
     | otherwise = "priorityLow"
@@ -147,7 +147,7 @@ editDialog app =
   titleLabel = maybe "New Task" (const "Edit Task") . editId
 
 drawEditorBox :: Bool -> E.Editor T.Text Name -> Widget Name
-drawEditorBox focus editorWidget = wrap $ B.border $ padAll 1 $ E.renderEditor (txt . T.unlines) True editorWidget
+drawEditorBox focus editorWidget = wrap $ B.border $ padAll 1 $ E.renderEditor (txt . T.unlines) focus editorWidget
  where
   wrap
     | focus = (withAttr . attrName) "selected"

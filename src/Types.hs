@@ -29,7 +29,7 @@ data Priority = Low | Medium | High deriving (Eq, Ord, Bounded, Show, Generic)
 instance ToJSON Priority
 instance FromJSON Priority
 
-data Status = Pending | Complete deriving (Eq, Show, Generic)
+data Status = Pending | Completed deriving (Eq, Show, Generic)
 
 instance ToJSON Status
 instance FromJSON Status
@@ -71,7 +71,7 @@ data EditState where
 
 data AppEvent where
   Tick :: UTCTime -> AppEvent
-  SaveSuccessed :: UTCTime -> AppEvent
+  SaveSucceeded :: UTCTime -> AppEvent
   SaveFailed :: Text -> AppEvent
   deriving (Eq, Show)
 
@@ -132,10 +132,10 @@ mkInitState queue now initStatus tasks0 =
         , saveQueue = queue
         }
  where
-  filterMaximumId :: Vec.Vector Task -> Int
-  filterMaximumId = maximum . fmap taskId . Vec.toList
   nextIdValue :: Vec.Vector Task -> Int
-  nextIdValue = liftA2 (flip (bool 1)) Vec.null filterMaximumId
+  nextIdValue xs
+    | Vec.null xs = 1
+    | otherwise = maximum (taskId <$> Vec.toList xs) + 1
 
 emptyEditState :: EditState
 emptyEditState =
@@ -176,7 +176,7 @@ filteredTasks flt =
     case flt of
       ShowAll -> True
       ShowOpen -> taskStatus task == Pending
-      ShowDone -> taskStatus task == Complete
+      ShowDone -> taskStatus task == Completed
 
 buildTaskList :: FilterMode -> Vec.Vector Task -> Maybe Int -> L.List Name Task
 buildTaskList flt tasks maybeSelectedId =
@@ -217,8 +217,8 @@ toggleStatus task =
  where
   toogle :: Status -> Status
   toogle status = case status of
-    Pending -> Complete
-    Complete -> Pending
+    Pending -> Completed
+    Completed -> Pending
 
 nextFilter :: FilterMode -> FilterMode
 nextFilter flt = case flt of
@@ -241,7 +241,7 @@ formatPriority prio = case prio of
 formatStatus :: Status -> Text
 formatStatus st = case st of
   Pending -> "Pending"
-  Complete -> "Complete"
+  Completed -> "Completed"
 
 formatFilter :: FilterMode -> Text
 formatFilter flt = case flt of

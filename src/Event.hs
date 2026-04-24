@@ -32,7 +32,7 @@ handleEvent ev =
   case ev of
     AppEvent (Tick now) ->
       modify $ updateApp Nothing (Just now)
-    AppEvent (SaveSuccessed now) ->
+    AppEvent (SaveSucceeded now) ->
       modify $ updateApp ((Just . (<>) "AutoSaved at: " . T.pack . show) now) (Just now)
     AppEvent (SaveFailed msg) ->
       modify $ updateApp ((Just . (<>) "SaveFailed: ") msg) Nothing
@@ -57,7 +57,22 @@ handleNormalMode app ev =
     V.EvKey (V.KChar 'j') [] -> modify $ over taskListL L.listMoveDown
     V.EvKey V.KUp [] -> modify $ over taskListL L.listMoveUp
     V.EvKey (V.KChar 'k') [] -> modify $ over taskListL L.listMoveUp
-    V.EvKey (V.KChar 'f') [] -> modify $ over filterModeL nextFilter . over statusLineL (const "Creating a new task")
+    V.EvKey (V.KChar 'f') [] -> do
+      let newFilter = nextFilter (filterMode app)
+          app' =
+            rebuildTaskList (taskId <$> selectedTask app) $
+              app
+                { filterMode = newFilter
+                , statusLine = "Filter: " <> formatFilter newFilter
+                }
+      put app'
+    V.EvKey (V.KChar 'a') [] ->
+      put $
+        app
+          { mode = EditingMode
+          , editorState = mkEditState Nothing
+          , statusLine = "Creating a new task"
+          }
     V.EvKey (V.KChar 'e') [] ->
       modify $
         maybe
@@ -69,25 +84,29 @@ handleNormalMode app ev =
           )
           (selectedTask app)
     V.EvKey (V.KChar 'x') [] ->
-      modify $
-        maybe
-          (over statusLineL (const "No task selected"))
-          ( \task ->
-              rebuildTaskList ((Just . taskId . toggleStatus) task)
-                . over allTasksL (replaceTask (toggleStatus task))
-                . over statusLineL ((const . (<>) "Deleted task #" . T.pack . show . taskId) task)
-          )
-          (selectedTask app)
+      do
+        modify $
+          maybe
+            (over statusLineL (const "No task selected"))
+            ( \task ->
+                rebuildTaskList ((Just . taskId . toggleStatus) task)
+                  . over allTasksL (replaceTask (toggleStatus task))
+                  . over statusLineL ((const . (<>) "Toggled task #" . T.pack . show . taskId) task)
+            )
+            (selectedTask app)
+        maybe (pure ()) (const $ get >>= enqueueSave) (selectedTask app)
     V.EvKey (V.KChar 'd') [] ->
-      modify $
-        maybe
-          (over statusLineL (const "No task selected"))
-          ( \task ->
-              rebuildTaskList Nothing
-                . over allTasksL (removeTaskById (taskId task))
-                . over statusLineL ((const . (<>) "Deleted task #" . T.pack . show . taskId) task)
-          )
-          (selectedTask app)
+      do
+        modify $
+          maybe
+            (over statusLineL (const "No task selected"))
+            ( \task ->
+                rebuildTaskList Nothing
+                  . over allTasksL (removeTaskById (taskId task))
+                  . over statusLineL ((const . (<>) "Deleted task #" . T.pack . show . taskId) task)
+            )
+            (selectedTask app)
+        maybe (pure ()) (const $ get >>= enqueueSave) (selectedTask app)
     _ -> modify id
 
 handleEditingMode :: AppState -> BrickEvent Name AppEvent -> EventM Name AppState ()
@@ -104,9 +123,13 @@ handleEditingMode app ev =
       modify $
         over (editorStateL . editPriorityL) nextPriority
           . over statusLineL (const . (<>) "Priority: " $ (formatPriority . nextPriority . editPriority . editorState) app)
-    _ -> undefined
+    VtyEvent (V.EvKey (V.KChar 's') [V.MCtrl]) ->
+      commitEdit app
+    _ -> do
+      ed' <- forwardEditorEvent (editorState app) ev
+      modify $ set editorStateL ed'
 
-forwardEditorEvent :: EditState -> BrickEvent Name AppEvent -> EventM Name EditState EditState
+forwardEditorEvent :: EditState -> BrickEvent Name AppEvent -> EventM Name AppState EditState
 forwardEditorEvent ed ev = case focusGetCurrent (editFocusRing ed) of
   Just TitleEditor -> do
     (titleEd', _) <- nestEventM (titleEditor ed) (E.handleEditorEvent ev)
@@ -136,8 +159,8 @@ commitEdit app =
           . set
             statusLineL
             ( bool
+                (((<>) "Updated task #" . T.pack . show . taskId) builtTask)
                 (((<>) "Created task #" . T.pack . show . taskId) builtTask)
-                (((<>) "Updated task # " . T.pack . show . taskId) builtTask)
                 isNew
             )
 
@@ -147,7 +170,7 @@ commitEdit app =
   titleText :: AppState -> T.Text
   titleText = T.strip . T.unlines . E.getEditContents . titleEditor . editorState
   notesText :: AppState -> T.Text
-  notesText = T.strip . T.unlines . E.getEditContents . notesEditor . editorState
+  notesText = T.stripEnd . T.unlines . E.getEditContents . notesEditor . editorState
   builtTask :: Task
   builtTask =
     maybe

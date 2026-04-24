@@ -38,7 +38,7 @@ saveWorker path queue chan = forever $ do
   latest <- atomically $ drainLatest snapshot
   result <- try (saveTasks path latest) :: IO (Either SomeException ())
   now <- getCurrentTime
-  either (writeBChan chan . SaveFailed . T.pack . show . (id :: SomeException -> SomeException)) (\_ -> (writeBChan chan . SaveSuccessed) now) result
+  either (writeBChan chan . SaveFailed . T.pack . show . (id :: SomeException -> SomeException)) (\_ -> (writeBChan chan . SaveSucceeded) now) result
  where
   drainLatest current = do
     is_empty <- isEmptyTChan queue
